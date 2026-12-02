@@ -64,6 +64,12 @@ pub fn temperature_rise(case: &TraceCase, config: &Config) -> Result<ThermalResu
     // Top face and the two edges are exposed; the face on the board is not.
     let surface = (width + 2.0 * thickness) * length;
     let conductance = case.convection_w_m2k * surface;
+    // sizes so extreme that a product overflowed or underflowed: a conductance of infinity would give a rise of zero
+    if !(section > 0.0 && surface.is_finite() && conductance.is_finite() && conductance > 0.0) {
+        return Err(ThlaError::OutOfValidity {
+            what: "the sizes of the case are too extreme to give a finite rise".into(),
+        });
+    }
     let resistance_at = |t: f64| {
         config.resistivity_ohm_m * (1.0 + config.temp_coeff_per_k * (t - 20.0)) * length / section
     };
@@ -330,5 +336,100 @@ mod tests {
         assert!(serde_json::from_str::<TraceCase>(text).is_err());
         let ok = r#"{"current_a":1,"length_mm":1,"width_mm":1,"thickness_um":1,"ambient_c":20,"convection_w_m2k":1}"#;
         assert!(serde_json::from_str::<TraceCase>(ok).is_ok());
+    }
+
+    #[test]
+    fn sizes_so_extreme_that_the_cooling_is_infinite_or_the_section_is_zero_give_no_number() {
+        let cfg = Config::default();
+        // a surface of 1e14 square metres with a coefficient of 1e308 overflows: the rise would be zero
+        let huge = TraceCase {
+            current_a: 1.0,
+            length_mm: 1e10,
+            width_mm: 1e10,
+            thickness_um: 35.0,
+            ambient_c: 20.0,
+            convection_w_m2k: 1e308,
+        };
+        assert!(matches!(
+            temperature_rise(&huge, &cfg),
+            Err(ThlaError::OutOfValidity { .. })
+        ));
+        // a section that underflows to zero
+        let thin = TraceCase {
+            width_mm: 1e-200,
+            thickness_um: 1e-200,
+            ..case()
+        };
+        assert!(matches!(
+            temperature_rise(&thin, &cfg),
+            Err(ThlaError::OutOfValidity { .. })
+        ));
+        // the usual case is not touched by the guard
+        assert!(temperature_rise(&case(), &cfg).is_ok());
+    }
+
+    #[test]
+    fn a_number_that_is_not_finite_or_not_above_zero_is_refused_in_every_field() {
+        let cfg = Config::default();
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0] {
+            let cases = [
+                TraceCase {
+                    current_a: bad,
+                    ..case()
+                },
+                TraceCase {
+                    length_mm: bad,
+                    ..case()
+                },
+                TraceCase {
+                    width_mm: bad,
+                    ..case()
+                },
+                TraceCase {
+                    thickness_um: bad,
+                    ..case()
+                },
+                TraceCase {
+                    convection_w_m2k: bad,
+                    ..case()
+                },
+            ];
+            for c in cases {
+                assert!(
+                    matches!(temperature_rise(&c, &cfg), Err(ThlaError::BadInput { .. })),
+                    "{bad} {c:?}"
+                );
+            }
+        }
+        for ambient in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let c = TraceCase {
+                ambient_c: ambient,
+                ..case()
+            };
+            assert!(
+                matches!(temperature_rise(&c, &cfg), Err(ThlaError::BadInput { .. })),
+                "{ambient}"
+            );
+        }
+    }
+
+    #[test]
+    fn the_ambient_air_is_checked_at_both_ends_of_the_range() {
+        let cfg = Config::default();
+        let at = |ambient_c| TraceCase {
+            ambient_c,
+            current_a: 0.1,
+            ..case()
+        };
+        assert!(temperature_rise(&at(0.0), &cfg).is_ok());
+        assert!(matches!(
+            temperature_rise(&at(-0.1), &cfg),
+            Err(ThlaError::OutOfValidity { .. })
+        ));
+        // an air as hot as the highest temperature leaves no room for any rise
+        assert!(matches!(
+            temperature_rise(&at(cfg.max_temperature_c), &cfg),
+            Err(ThlaError::OutOfValidity { .. })
+        ));
     }
 }

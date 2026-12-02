@@ -132,6 +132,7 @@ impl ThermalResult {
 
     /// Read a result from JSON (unknown fields are refused).
     pub fn from_json(text: &str) -> Result<ThermalResult, ThlaError> {
+        let text = text.strip_prefix('\u{feff}').unwrap_or(text);
         require_object(text)?;
         serde_json::from_str(text).map_err(|e| ThlaError::BadJson(e.to_string()))
     }
@@ -312,5 +313,50 @@ mod tests {
             ThermalResult::from_json(&text),
             Err(ThlaError::BadJson(_))
         ));
+    }
+
+    #[test]
+    fn a_result_saved_with_a_byte_order_mark_is_read() {
+        let text = format!("\u{feff}{}", complete().to_json());
+        assert_eq!(ThermalResult::from_json(&text).unwrap(), complete());
+        // the mark is only skipped at the start and only once
+        let twice = format!("\u{feff}{text}");
+        assert!(ThermalResult::from_json(&twice).is_err());
+        assert!(ThermalResult::from_json("\u{feff}").is_err());
+    }
+
+    #[test]
+    fn a_value_that_is_not_finite_cannot_be_written_in_a_file_and_is_reported_if_built() {
+        for text in [
+            r#"{"quantity":"q","value":NaN,"unit":"K","kind":"analytic"}"#,
+            r#"{"quantity":"q","value":1e999,"unit":"K","kind":"analytic"}"#,
+            r#"{"quantity":"q","value":null,"unit":"K","kind":"analytic"}"#,
+        ] {
+            assert!(
+                matches!(ThermalResult::from_json(text), Err(ThlaError::BadJson(_))),
+                "{text}"
+            );
+        }
+        for bad in [f64::INFINITY, f64::NEG_INFINITY] {
+            let mut r = complete();
+            r.value = bad;
+            assert!(r.check().iter().any(|f| f.subject == "value"), "{bad}");
+        }
+        let mut r = complete();
+        r.uncertainty_percent = f64::NAN;
+        assert!(r.check().iter().any(|f| f.subject == "uncertainty_percent"));
+        let mut r = complete();
+        r.validity = Some(Validity {
+            quantity: "t_c".into(),
+            min: 10.0,
+            max: 5.0,
+        });
+        assert!(r.check().iter().any(|f| f.subject == "validity"));
+        r.validity = Some(Validity {
+            quantity: "t_c".into(),
+            min: 5.0,
+            max: 5.0,
+        });
+        assert!(r.check().is_empty());
     }
 }

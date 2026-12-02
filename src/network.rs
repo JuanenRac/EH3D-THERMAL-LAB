@@ -53,6 +53,17 @@ pub struct NetworkCase {
     pub elements: Vec<Element>,
 }
 
+/// A resistance that is a finite number above zero: one that is not came from sizes so extreme that the calculation underflowed or overflowed, and would give a rise of zero or no number.
+fn finite_resistance(r: f64) -> Result<f64, ThlaError> {
+    if r.is_finite() && r > 0.0 {
+        Ok(r)
+    } else {
+        Err(ThlaError::OutOfValidity {
+            what: "the sizes of an element are too extreme to give a resistance that is a finite number above zero".into(),
+        })
+    }
+}
+
 impl Element {
     fn count(&self) -> usize {
         match self {
@@ -79,7 +90,7 @@ impl Element {
                 positive("length_mm", *length_mm)?;
                 positive("conductivity_w_mk", *conductivity_w_mk)?;
                 positive("area_mm2", *area_mm2)?;
-                Ok(length_mm * 1e-3 / (conductivity_w_mk * area_mm2 * 1e-6))
+                finite_resistance(length_mm * 1e-3 / (conductivity_w_mk * area_mm2 * 1e-6))
             }
             Element::Convection {
                 coefficient_w_m2k,
@@ -87,7 +98,7 @@ impl Element {
             } => {
                 positive("coefficient_w_m2k", *coefficient_w_m2k)?;
                 positive("area_mm2", *area_mm2)?;
-                Ok(1.0 / (coefficient_w_m2k * area_mm2 * 1e-6))
+                finite_resistance(1.0 / (coefficient_w_m2k * area_mm2 * 1e-6))
             }
             Element::Resistance { k_per_w } => {
                 positive("k_per_w", *k_per_w)?;
@@ -103,7 +114,7 @@ impl Element {
                 for b in branches {
                     conductance += 1.0 / b.resistance(depth + 1)?;
                 }
-                Ok(1.0 / conductance)
+                finite_resistance(1.0 / conductance)
             }
         }
     }
@@ -288,5 +299,149 @@ mod tests {
         assert!((r.value - 4.0).abs() < 1e-12);
         let bad = text.replace("resistance", "resist");
         assert!(serde_json::from_str::<NetworkCase>(&bad).is_err());
+    }
+
+    #[test]
+    fn sizes_so_extreme_that_a_resistance_underflows_give_no_number_and_not_a_rise_of_zero() {
+        let cfg = Config::default();
+        let mk = |elements| NetworkCase {
+            power_w: 1.0,
+            ambient_c: 25.0,
+            elements,
+        };
+        let cases = [
+            // 1e-322 mm is zero metres once multiplied by 1e-3
+            vec![Element::Conduction {
+                length_mm: 1e-322,
+                conductivity_w_mk: 1.0,
+                area_mm2: 1.0,
+            }],
+            // a product that overflows to infinity gives a resistance of zero
+            vec![Element::Convection {
+                coefficient_w_m2k: 1e200,
+                area_mm2: 1e200,
+            }],
+            // two branches whose conductances add up past the largest number
+            vec![Element::Parallel {
+                branches: vec![
+                    Element::Resistance { k_per_w: 1e-310 },
+                    Element::Resistance { k_per_w: 1e-310 },
+                ],
+            }],
+        ];
+        for elements in cases {
+            assert!(
+                matches!(
+                    temperature_rise(&mk(elements.clone()), &cfg),
+                    Err(ThlaError::OutOfValidity { .. })
+                ),
+                "{elements:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_very_small_but_real_resistance_still_gives_a_number() {
+        let case = NetworkCase {
+            power_w: 1.0,
+            ambient_c: 25.0,
+            elements: vec![Element::Resistance { k_per_w: 1e-300 }],
+        };
+        let r = temperature_rise(&case, &Config::default()).unwrap();
+        assert!(r.value > 0.0 && r.value <= 1e-299, "{}", r.value);
+    }
+
+    #[test]
+    fn a_number_that_is_not_finite_or_a_wrong_type_is_refused_in_every_element() {
+        let cfg = Config::default();
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY, 0.0, -1.0] {
+            for element in [
+                Element::Resistance { k_per_w: bad },
+                Element::Convection {
+                    coefficient_w_m2k: bad,
+                    area_mm2: 1.0,
+                },
+                Element::Convection {
+                    coefficient_w_m2k: 1.0,
+                    area_mm2: bad,
+                },
+                Element::Conduction {
+                    length_mm: bad,
+                    conductivity_w_mk: 1.0,
+                    area_mm2: 1.0,
+                },
+                Element::Parallel {
+                    branches: vec![Element::Resistance { k_per_w: bad }],
+                },
+            ] {
+                let case = NetworkCase {
+                    power_w: 1.0,
+                    ambient_c: 25.0,
+                    elements: vec![element.clone()],
+                };
+                assert!(
+                    matches!(
+                        temperature_rise(&case, &cfg),
+                        Err(ThlaError::BadInput { .. })
+                    ),
+                    "{element:?}"
+                );
+            }
+        }
+        for power in [f64::NAN, f64::INFINITY, 0.0, -1.0] {
+            let case = NetworkCase {
+                power_w: power,
+                ambient_c: 25.0,
+                elements: vec![Element::Resistance { k_per_w: 1.0 }],
+            };
+            assert!(temperature_rise(&case, &cfg).is_err(), "{power}");
+        }
+        for ambient in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            let case = NetworkCase {
+                power_w: 1.0,
+                ambient_c: ambient,
+                elements: vec![Element::Resistance { k_per_w: 1.0 }],
+            };
+            assert!(
+                matches!(
+                    temperature_rise(&case, &Config::default()),
+                    Err(ThlaError::BadInput { .. })
+                ),
+                "{ambient}"
+            );
+        }
+    }
+
+    #[test]
+    fn a_network_nested_very_deep_in_a_file_is_an_error_and_never_a_crash() {
+        let deep = format!(
+            "{}{{\"type\":\"resistance\",\"k_per_w\":1}}{}",
+            "{\"type\":\"parallel\",\"branches\":[".repeat(5000),
+            "]}".repeat(5000)
+        );
+        let text = format!(r#"{{"power_w":1,"ambient_c":25,"elements":[{deep}]}}"#);
+        assert!(serde_json::from_str::<NetworkCase>(&text).is_err());
+    }
+
+    #[test]
+    fn the_ambient_and_the_source_are_checked_at_both_ends_of_the_range() {
+        let cfg = Config::default();
+        let at = |ambient_c, k_per_w| NetworkCase {
+            power_w: 1.0,
+            ambient_c,
+            elements: vec![Element::Resistance { k_per_w }],
+        };
+        // exactly the highest temperature is inside, a little above is not
+        assert!(temperature_rise(&at(25.0, 100.0), &cfg).is_ok());
+        assert!(matches!(
+            temperature_rise(&at(25.0, 100.5), &cfg),
+            Err(ThlaError::OutOfValidity { .. })
+        ));
+        // exactly zero is inside, below is not
+        assert!(temperature_rise(&at(0.0, 1.0), &cfg).is_ok());
+        assert!(matches!(
+            temperature_rise(&at(-0.5, 1.0), &cfg),
+            Err(ThlaError::OutOfValidity { .. })
+        ));
     }
 }

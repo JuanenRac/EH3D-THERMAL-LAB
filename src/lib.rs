@@ -177,8 +177,14 @@ pub mod sim {
         match (model_k, reading_k) {
             (None, _) => Verdict::NoModelNumber,
             (Some(_), None) => Verdict::NoReading,
+            // a number that is not finite is compared with nothing: every comparison with it is false, so it would agree with anything
+            (Some(model), _) if !model.is_finite() => Verdict::NoModelNumber,
+            (Some(_), Some(reading)) if !reading.is_finite() => Verdict::NoReading,
             (Some(model), Some(reading)) => {
                 let tolerance = model.abs() * uncertainty_percent / 100.0 + noise_k;
+                if tolerance.is_nan() {
+                    return Verdict::NoModelNumber;
+                }
                 if reading > model + tolerance {
                     Verdict::ModelLow
                 } else if reading < model - tolerance {
@@ -459,6 +465,49 @@ pub mod sim {
             assert_ne!(first, other);
             assert!(first.iter().all(|&n| n < 1000));
             assert_eq!(SimRng::new(9).below(1), 0);
+        }
+
+        #[test]
+        fn a_reading_or_a_model_value_that_is_not_a_number_never_agrees_with_anything() {
+            for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+                assert_eq!(
+                    judge(Some(10.0), Some(bad), 50.0, 0.0),
+                    Verdict::NoReading,
+                    "{bad}"
+                );
+                assert_eq!(
+                    judge(Some(bad), Some(10.0), 50.0, 0.0),
+                    Verdict::NoModelNumber,
+                    "{bad}"
+                );
+            }
+            // an uncertainty that is not a number leaves nothing to compare with
+            assert_eq!(
+                judge(Some(10.0), Some(10.0), f64::NAN, 0.0),
+                Verdict::NoModelNumber
+            );
+            assert_eq!(
+                judge(Some(10.0), Some(10.0), 50.0, f64::NAN),
+                Verdict::NoModelNumber
+            );
+            // an unlimited tolerance does agree
+            assert_eq!(
+                judge(Some(10.0), Some(1.0e9), f64::INFINITY, 0.0),
+                Verdict::Agrees
+            );
+        }
+
+        #[test]
+        fn a_ramp_over_currents_that_are_not_numbers_stops_at_the_first_one() {
+            let mut sensor = SimThermocouple::perfect(1);
+            let points = ramp(
+                &case(),
+                &Config::default(),
+                &[0.5, f64::NAN, 1.0],
+                &mut sensor,
+            );
+            assert_eq!(points.len(), 2);
+            assert_eq!(points[1].verdict, Verdict::NoModelNumber);
         }
     }
 }
