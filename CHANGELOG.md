@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.0.6] - Extreme sizes, non-finite values and files with a byte order mark are handled safely
+
 - **The test count in the README is the current one:** the README in the eight languages says 79 tests of the Rust code, as the status page does; the translations have no native review.
 - **A network or a trace with sizes so extreme that a product underflows or overflows gives no number instead of a rise of zero:** a resistance that came out as zero or infinity (a length of 1e-322 mm, a coefficient and an area that overflow, two branches whose conductances add up past the largest number) and a trace whose cooling is infinite printed `0 K` and exit code 0. They are now refused as outside the range of validity, with exit code 1.
 - **The comparison of a reading with the model never agrees with a number that is not a number:** a reading or a model value of not-a-number or infinity, or an uncertainty or a noise that is not a number, made every comparison false and the verdict was `Agrees`. They give `NoReading` or `NoModelNumber`.
