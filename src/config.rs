@@ -43,7 +43,12 @@ impl Config {
     /// Parse a settings file (`key = value` lines, `#` comments).
     pub fn parse(text: &str) -> Result<Config, ThlaError> {
         let mut config = Config::default();
-        for (index, raw) in text.lines().enumerate() {
+        for (index, raw) in text
+            .strip_prefix('\u{feff}')
+            .unwrap_or(text)
+            .lines()
+            .enumerate()
+        {
             let line = index + 1;
             let raw = raw.trim();
             if raw.is_empty() || raw.starts_with('#') {
@@ -66,7 +71,14 @@ impl Config {
                 }
             };
             match key {
-                "max_file_bytes" => config.max_file_bytes = value.parse().map_err(|_| bad())?,
+                "max_file_bytes" => {
+                    // a limit of zero bytes would refuse every file
+                    let n: u64 = value.parse().map_err(|_| bad())?;
+                    if n == 0 {
+                        return Err(bad());
+                    }
+                    config.max_file_bytes = n;
+                }
                 "resistivity_ohm_m" => config.resistivity_ohm_m = positive(value)?,
                 "temp_coeff_per_k" => config.temp_coeff_per_k = positive(value)?,
                 "max_temperature_c" => config.max_temperature_c = positive(value)?,
@@ -134,5 +146,47 @@ mod tests {
                 "{bad:?}"
             );
         }
+    }
+
+    #[test]
+    fn a_byte_order_mark_and_windows_line_ends_of_a_settings_file_are_read() {
+        let c = Config::parse("\u{feff}max_temperature_c = 105\r\nuncertainty_percent = 30\r\n")
+            .unwrap();
+        assert_eq!(c.max_temperature_c, 105.0);
+        assert_eq!(c.uncertainty_percent, 30.0);
+        assert_eq!(Config::parse("\u{feff}").unwrap(), Config::default());
+        assert!(Config::parse("max_temperature_c = 105\n\u{feff}max_elements = 5\n").is_err());
+    }
+
+    #[test]
+    fn a_limit_of_zero_bytes_is_refused_and_the_numbers_are_read_as_written() {
+        assert!(matches!(
+            Config::parse("max_file_bytes = 0\n"),
+            Err(ThlaError::ConfigBadValue { line: 1, .. })
+        ));
+        assert_eq!(
+            Config::parse("max_file_bytes = 1\n")
+                .unwrap()
+                .max_file_bytes,
+            1
+        );
+        for bad in [
+            "max_file_bytes = -1\n",
+            "max_file_bytes = 1e3\n",
+            "max_elements = 1.5\n",
+            "max_iterations = -2\n",
+            "convergence_k = inf\n",
+            "temp_coeff_per_k = -0.004\n",
+            "uncertainty_percent = 0\n",
+            "= 1\n",
+        ] {
+            assert!(Config::parse(bad).is_err(), "{bad:?}");
+        }
+        assert_eq!(
+            Config::parse("convergence_k = 1e-6\n")
+                .unwrap()
+                .convergence_k,
+            1e-6
+        );
     }
 }

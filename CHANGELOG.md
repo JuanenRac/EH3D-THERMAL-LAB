@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A network or a trace with sizes so extreme that a product underflows or overflows gives no number instead of a rise of zero:** a resistance that came out as zero or infinity (a length of 1e-322 mm, a coefficient and an area that overflow, two branches whose conductances add up past the largest number) and a trace whose cooling is infinite printed `0 K` and exit code 0. They are now refused as outside the range of validity, with exit code 1.
+- **The comparison of a reading with the model never agrees with a number that is not a number:** a reading or a model value of not-a-number or infinity, or an uncertainty or a noise that is not a number, made every comparison false and the verdict was `Agrees`. They give `NoReading` or `NoModelNumber`.
+- **A case, a result or a settings file saved with a byte order mark is read:** editors of Windows put the mark at the start of a UTF-8 file and it was refused.
+- **The settings refuse `max_file_bytes = 0`:** a limit of zero bytes would refuse every file.
+- **17 more tests** of the Rust code: the extreme sizes in both calculations, every field that is not a finite number above zero, the two ends of the range of the air and of the source, a network nested very deep, the verdicts for numbers that are not numbers, the byte order mark in every file, a directory or a file that is not text as input, and the numbers of the settings.
+
 ## [0.0.5] - Extreme sizes and unreadable cases are refused
 
 - **No result without a number:** a network with extreme sizes printed a result whose value was empty, with exit code 0. It is now refused as outside the range of validity.

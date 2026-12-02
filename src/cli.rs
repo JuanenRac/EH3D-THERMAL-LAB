@@ -31,7 +31,12 @@ fn read_text(path: &Path, limit: u64) -> Result<String, ThlaError> {
     if fs::metadata(path).map_err(io)?.len() > limit {
         return Err(ThlaError::TooLarge { what: "input file" });
     }
-    fs::read_to_string(path).map_err(io)
+    let text = fs::read_to_string(path).map_err(io)?;
+    // the byte order mark that some editors of Windows put at the start of a UTF-8 file is not part of the text
+    Ok(match text.strip_prefix('\u{feff}') {
+        Some(rest) => rest.to_string(),
+        None => text,
+    })
 }
 
 /// A text from an input file, fit to print on one line: control characters and the Unicode line and paragraph separators become spaces.
@@ -207,6 +212,61 @@ mod tests {
         assert_eq!(code, 1, "{err}");
         let badcfg = file(&dir, "d.cfg", "nope = 1\n");
         assert_eq!(run_args(&["--config", &badcfg, "trace", &case]).0, 2);
+    }
+
+    #[test]
+    fn a_case_and_a_settings_file_saved_with_a_byte_order_mark_are_read() {
+        let dir = tempfile::tempdir().unwrap();
+        let case = file(
+            &dir,
+            "t.json",
+            "\u{feff}{\"current_a\":2,\"length_mm\":100,\"width_mm\":2,\"thickness_um\":35,\"ambient_c\":20,\"convection_w_m2k\":20}",
+        );
+        let cfg = file(&dir, "c.cfg", "\u{feff}max_temperature_c = 125\n");
+        assert_eq!(run_args(&["trace", &case]).0, 0);
+        assert_eq!(run_args(&["--config", &cfg, "trace", &case]).0, 0);
+        let net = file(
+            &dir,
+            "n.json",
+            "\u{feff}{\"power_w\":1,\"ambient_c\":25,\"elements\":[{\"type\":\"resistance\",\"k_per_w\":2}]}",
+        );
+        assert_eq!(run_args(&["network", &net]).0, 0);
+        let (_, out, _) = run_args(&["trace", &case]);
+        let result = file(&dir, "r.json", &format!("\u{feff}{out}"));
+        assert_eq!(run_args(&["check", &result]).0, 0);
+    }
+
+    #[test]
+    fn a_directory_and_a_file_that_is_not_text_exit_2_with_one_line() {
+        let dir = tempfile::tempdir().unwrap();
+        let binary = dir.path().join("binary.json");
+        fs::write(&binary, [0xff_u8, 0xfe, 0x00, 0x7b]).unwrap();
+        let folder = dir.path().to_str().unwrap();
+        let binary = binary.to_str().unwrap();
+        for list in [
+            vec!["trace", folder],
+            vec!["network", binary],
+            vec!["check", folder],
+            vec!["check", binary],
+            vec!["--config", binary, "trace", binary],
+        ] {
+            let (code, out, err) = run_args(&list);
+            assert_eq!(code, 2, "{list:?} {out}");
+            assert!(err.starts_with("error: "), "{err}");
+            assert_eq!(err.lines().count(), 1, "{err}");
+        }
+    }
+
+    #[test]
+    fn a_file_over_the_limit_of_the_settings_is_refused_and_a_limit_of_zero_is_not_a_setting() {
+        let dir = tempfile::tempdir().unwrap();
+        let case = file(&dir, "t.json", "{\"current_a\":2}");
+        let small = file(&dir, "s.cfg", "max_file_bytes = 5\n");
+        let zero = file(&dir, "z.cfg", "max_file_bytes = 0\n");
+        let (code, _, err) = run_args(&["--config", &small, "trace", &case]);
+        assert_eq!(code, 2);
+        assert!(err.contains("limit exceeded"), "{err}");
+        assert_eq!(run_args(&["--config", &zero, "trace", &case]).0, 2);
     }
 
     #[test]
