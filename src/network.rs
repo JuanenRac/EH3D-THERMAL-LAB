@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-THERMAL-LAB - src/network.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A simplified thermal network: elements in series, each one a conduction, a convection, a given resistance or a group of parallel branches.
 

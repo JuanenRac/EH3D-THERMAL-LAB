@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-THERMAL-LAB - src/lib.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! EH3D-THERMAL-LAB: stage-1 thermal estimates.
 //!

@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-THERMAL-LAB - src/result.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! A thermal result and the check that refuses one without its conditions.
 

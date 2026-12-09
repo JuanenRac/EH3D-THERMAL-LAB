@@ -1,3 +1,8 @@
+// =============================================================================
+// EH3D-THERMAL-LAB - src/trace.rs
+// Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+// GPL-3.0-or-later - see LICENSE
+// =============================================================================
 // SPDX-License-Identifier: GPL-3.0-or-later
 //! The Joule heating of a copper trace that cools by convection from its exposed surface, with the resistance that grows with the temperature.
 
