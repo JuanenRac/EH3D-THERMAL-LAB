@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 ## [0.0.7] - Files are read with their size limit held, and a result that cannot be written is told, and many more tests of the estimates
 
 - **19 more tests** of the Rust code (`tests/properties.rs`), with a fixed seed: the rise of a trace satisfies the balance of heat it was found from; more current never cools a trace, a better cooling or a wider trace never heats it, and the length of a trace does not change its rise; the rise of a network is the power times the sum of its resistances, equal branches in parallel divide the resistance and a parallel group is never above its smallest branch; every estimate carries its conditions and survives writing and reading again (the number may come back one unit away in the last digit of its 17, because the reader of JSON is not exact to the last digit; the conditions and the text come back as they were). And the refusals: a number that is not finite or not positive in every field, an ambient temperature out of range, a trace that would burn, sizes so extreme that a product overflows, a few steps that do not reach the convergence, a network nested past its limit (16 levels are allowed and 17 are not) or with more elements than the settings allow. No program code changed. Written on a branch and run on one computer only (`cargo clippy -D warnings` and `cargo test`).
