@@ -130,7 +130,7 @@ version = "0.0.1"
 
 [[package]]
 name = "eh3d-thermal-lab"
-version = "0.0.7"
+version = "0.0.8"
 dependencies = [
  "eh3d-cli-kit",
  "eh3d-safepath",
