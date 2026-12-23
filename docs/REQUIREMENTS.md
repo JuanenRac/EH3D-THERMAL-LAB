@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because nothing of this program has been compared with a solver or with a measurement on a real board.
 
-The register has 27 requirements: 21 implemented, 3 prototype, 3 planned and 0 validated. By progress: 21 done, 3 partial, 0 pending and 3 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 34 requirements: 28 implemented, 3 prototype, 3 planned and 0 validated. By progress: 28 done, 3 partial, 0 pending and 3 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -22,7 +22,7 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | THLA-001 | Analytic stage-1 estimate of a trace with the conditions stated. | prototype | partial | host-test | `src/trace::matches_the_closed_form_when_the_air_is_at_the_reference_temperature` | Only a copper trace with convection; it is checked against closed-form values, never against a solver or a measurement, and the uncertainty written in the result is a placeholder from the settings. |
 | THLA-002 | Refuse a result that lacks hypotheses, boundary conditions or limits. | prototype | partial | host-test | `src/result::each_missing_condition_is_reported_with_the_code` | It checks that the lists, the unit, the uncertainty and the range exist and are usable; it cannot know whether what they say is true. |
 | THLA-003 | Simplified thermal network of series and parallel resistances. | prototype | partial | host-test | `src/network::a_slab_matches_the_closed_form` | Steady state and one dimension, checked against the closed-form slab and parallel cases. |
-| THLA-004 | Apply the losses of the simulation domain as heat sources. | planned | blocked | none | `planned:heat_sources::the_losses_of_the_simulation_keep_the_energy_balance` | Waits for the simulation domain to give the losses of the board. |
+| THLA-004 | Apply the losses of the simulation domain as heat sources. | planned | blocked | none | `planned:heat_sources::the_losses_of_the_simulation_keep_the_energy_balance` | Waits for the simulation domain to give the losses of the board; `board` takes the heat sources that a person writes. |
 | THLA-005 | Couple with the geometry of the mechanical tool. | planned | blocked | none | `planned:geometry::a_change_of_the_geometry_updates_the_model` | Waits for the geometry of the board and of the enclosure from the design tools. |
 | THLA-006 | Compare with measurements through the laboratory bridge. | planned | blocked | none | `planned:measurement::a_measured_curve_is_compared_with_the_estimate_with_its_uncertainty` | Needs a real bench and the laboratory bridge; nothing has been measured. |
 | THLA-007 | A run that does not converge is an error with a stable code, never a number. | implemented | done | host-test | `src/trace::running_out_of_steps_is_not_converged` | - |
@@ -56,3 +56,15 @@ The check is `tests/reqs.rs`: it reads this table, finds each test and fails whe
 | THLA-025 | A sensor that sticks or saturates is caught. | implemented | done | simulator | `src/lib::a_sensor_that_sticks_is_caught_once_the_model_has_moved_away_from_it` | - |
 | THLA-026 | A drift is noticed late and a dead sensor that comes alive recovers. | implemented | done | simulator | `src/lib::a_drift_is_noticed_late_and_a_dead_sensor_that_comes_alive_recovers` | - |
 | THLA-027 | A seeded campaign of noise and dropouts never calls a good reading bad and repeats exactly. | implemented | done | simulator | `src/lib::a_seeded_campaign_of_noise_and_dropouts_never_calls_a_good_reading_bad_and_repeats_exactly` | - |
+
+## Heat sources of a board
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| THLA-028 | Heat sources warm each other through the paths given, with the balance of energy held. | implemented | done | host-test | `board::a_source_warms_its_neighbour_and_the_energy_is_balanced` | Steady state, one temperature per node; checked against cases solved by hand, never against a solver or a measurement. |
+| THLA-029 | A board with a node that cannot reach the air or with bad data is refused. | implemented | done | host-test | `board::bad_boards_are_refused` | - |
+| THLA-030 | A laminate path uses the published conductivity of the materials database and none is made up. | implemented | done | host-test | `board::a_laminate_of_the_database_uses_the_published_conductivity_and_one_without_it_is_refused` | The published value is for one direction of the laminate and is not checked here. |
+| THLA-031 | Data that nobody checked, or without a source, is listed. | implemented | done | host-test | `board::data_nobody_checked_is_listed_and_checked_data_with_a_source_is_not` | It cannot tell whether the source named is real. |
+| THLA-032 | A node above the limit of the person is told and a board too hot gives no number. | implemented | done | host-test | `board::a_limit_of_the_person_is_compared_and_a_board_too_hot_gives_no_number` | - |
+| THLA-033 | The report of a board exists in the eight languages. | implemented | done | host-test | `board::the_report_is_written_in_the_eight_languages` | No translation has had a native review. |
+| THLA-034 | `board` prints JSON or a report and tells a passed limit in its exit code. | implemented | done | host-test | `board::the_board_command_prints_json_or_a_report_and_tells_a_limit_in_its_exit_code` | - |

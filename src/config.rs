@@ -27,6 +27,8 @@ pub struct Config {
     pub uncertainty_percent: f64,
     /// The most elements a network may hold.
     pub max_elements: usize,
+    /// The most nodes a board may hold.
+    pub max_nodes: usize,
 }
 
 impl Default for Config {
@@ -40,6 +42,7 @@ impl Default for Config {
             max_iterations: 500,
             uncertainty_percent: 50.0,
             max_elements: 1000,
+            max_nodes: 200,
         }
     }
 }
@@ -89,15 +92,15 @@ impl Config {
                 "max_temperature_c" => config.max_temperature_c = positive(value)?,
                 "convergence_k" => config.convergence_k = positive(value)?,
                 "uncertainty_percent" => config.uncertainty_percent = positive(value)?,
-                "max_iterations" | "max_elements" => {
+                "max_iterations" | "max_elements" | "max_nodes" => {
                     let n: usize = value.parse().map_err(|_| bad())?;
                     if n == 0 {
                         return Err(bad());
                     }
-                    if key == "max_iterations" {
-                        config.max_iterations = n;
-                    } else {
-                        config.max_elements = n;
+                    match key {
+                        "max_iterations" => config.max_iterations = n,
+                        "max_nodes" => config.max_nodes = n,
+                        _ => config.max_elements = n,
                     }
                 }
                 _ => {

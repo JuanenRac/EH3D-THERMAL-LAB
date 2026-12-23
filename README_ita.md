@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-170-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.8-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che calcolano l'aumento di temperatura di una pista di rame percorsa da corrente (effetto Joule, resistenza che cresce con la temperatura, raffreddamento per convezione) e attraverso una rete di resistenze termiche in serie e in parallelo. Un risultato è accettato solo con ipotesi, condizioni al contorno, materiali, incertezza, limitazioni e intervallo di validità; un caso che si scalda troppo o non converge non dà alcun numero. Tutto è stato eseguito solo su casi prodotti dai propri test e confrontati con valori di formula chiusa; nulla è stato confrontato con un risolutore o con una misura. Non esistono: l'uso delle perdite del dominio di simulazione, l'accoppiamento con la geometria meccanica e il confronto con le misure.
+**Verifica di onestà - cosa funziona oggi:** una libreria Rust e una riga di comando che calcolano l'aumento di temperatura di una pista di rame percorsa da corrente (effetto Joule, resistenza che cresce con la temperatura, raffreddamento per convezione) e attraverso una rete di resistenze termiche in serie e in parallelo. Un risultato è accettato solo con ipotesi, condizioni al contorno, materiali, incertezza, limitazioni e intervallo di validità; un caso che si scalda troppo o non converge non dà alcun numero. Tutto è stato eseguito solo su casi prodotti dai propri test e confrontati con valori di formula chiusa; nulla è stato confrontato con un risolutore o con una misura. `board` risolve le sorgenti di calore di una scheda che si scaldano a vicenda lungo i percorsi scritti nel caso, elenca i dati che nessuno ha verificato e scrive un rapporto in otto lingue; la conducibilità termica di un laminato viene dalla base dei materiali della suite, e solo quando la sua scheda tecnica la pubblica. Non esistono: l'uso delle perdite del dominio di simulazione, l'accoppiamento con la geometria meccanica e il confronto con le misure.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Versione | `0.0.8` |
 | Maturità | Impalcatura |
-| Test | 170 |
+| Test | 182 |
 | Stack tecnologico | Rust, Python 3.10+ |
 | Su hardware reale | Non ancora eseguito su hardware |
 
@@ -52,14 +52,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 | Area | Stato | Cosa significa qui |
 |---|---|---|
 | Controlli del repository | 🟡 | Il controllo del repository, quello delle immagini e i 68 test della base girano nella CI e passano. |
-| Test | 🟡 | I 102 test del codice Rust e i 68 della base passano su un computer. Usano solo casi prodotti dai test stessi e valori di formula chiusa, e una termocoppia simulata sulla pista (scarto, rumore, deriva, perdite di lettura, sensore che si blocca o satura) con una rampa di corrente che finisce dove il modello rifiuta. |
+| Test | 🟡 | I 114 test del codice Rust e i 68 della base passano su un computer. Usano solo casi prodotti dai test stessi e valori di formula chiusa, e una termocoppia simulata sulla pista (scarto, rumore, deriva, perdite di lettura, sensore che si blocca o satura) con una rampa di corrente che finisce dove il modello rifiuta. |
 | Hardware reale | 🟠 | Non eseguito su nessuna macchina né scheda: nulla qui è stato provato su hardware. |
 | Funzione pianificata | 🟠 | Scritto: il riscaldamento Joule di una pista, la rete in serie e in parallelo, il risultato che rifiuta di esistere senza le sue condizioni e il rifiuto dei casi fuori intervallo o senza convergenza. Non scritto: le sorgenti di calore del dominio di simulazione, la geometria dello strumento meccanico e il confronto con le misure. |
-| Requisiti | 🟠 | Dei 27 requisiti, 21 sono implementati, 3 a livello di prototipo e 3 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
+| Requisiti | 🟠 | Dei 34 requisiti, 28 sono implementati, 3 a livello di prototipo e 3 pianificati; nessuno è validato e tutto è stato eseguito solo su dati prodotti dai test. |
 
 ## 🎯 Panoramica
 
-* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che calcolano il riscaldamento di una pista (`trace`), l'aumento attraverso una rete termica (`network`) e verificano che un risultato porti tutte le sue condizioni (`check`). **Pianificato:** sorgenti di calore del dominio di simulazione, l'accoppiamento con la geometria e il confronto con le misure.
+* **Cosa esiste:** una libreria e una riga di comando, senza finestra, che calcolano il riscaldamento di una pista (`trace`), l'aumento attraverso una rete termica (`network`) e verificano che un risultato porti tutte le sue condizioni (`check`). `board` calcola la temperatura delle sorgenti di calore di una scheda che si scaldano a vicenda e scrive un rapporto in otto lingue (`--report --lang`). **Pianificato:** sorgenti di calore del dominio di simulazione, l'accoppiamento con la geometria e il confronto con le misure.
 
 ## 🧩 Ruolo in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Test
 
-Il codice ha 102 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
+Il codice ha 114 test (`cargo test`) e la base ne ha 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); tutti passano su un computer. La CI esegue il controllo del repository, quello delle immagini, i test della base e, per il codice Rust, il controllo del formato, clippy con gli avvisi trattati come errori e i test su Linux e Windows.
 
 ## 🏗️ Compilazione e rilascio
 
@@ -115,6 +115,7 @@ EH3D-THERMAL-LAB/
 │   └── adr/                                     i registri delle decisioni accettate
 ├── AGENTS.md                                    regole per chi modifica il repository
 ├── src/                                         la libreria e la riga di comando
+├── examples/                                    un esempio di scheda
 ├── tests/                                       il test che mantiene vero il registro dei requisiti
 ├── Cargo.toml Cargo.lock deny.toml              pacchetto Rust e politica delle dipendenze
 ├── rust-toolchain.toml                          la toolchain Rust fissata

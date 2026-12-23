@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-170-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.8-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die den Temperaturanstieg einer stromführenden Kupferleiterbahn (Joulesche Wärme, Widerstand wächst mit der Temperatur, Kühlung durch Konvektion) und über ein Netzwerk thermischer Widerstände in Reihe und parallel berechnen. Ein Ergebnis wird nur mit Annahmen, Randbedingungen, Materialien, Unsicherheit, Einschränkungen und Gültigkeitsbereich akzeptiert; ein Fall, der zu heiß wird oder nicht konvergiert, liefert keine Zahl. Alles lief nur mit Fällen der eigenen Tests und im Vergleich mit geschlossenen Formeln; nichts wurde mit einem Löser oder einer Messung verglichen. Es fehlen: die Übernahme von Verlusten aus der Simulationsdomäne, die Kopplung mit der mechanischen Geometrie und der Vergleich mit Messungen.
+**Ehrlichkeitscheck - was heute tatsächlich läuft:** eine Rust-Bibliothek und eine Befehlszeile, die den Temperaturanstieg einer stromführenden Kupferleiterbahn (Joulesche Wärme, Widerstand wächst mit der Temperatur, Kühlung durch Konvektion) und über ein Netzwerk thermischer Widerstände in Reihe und parallel berechnen. Ein Ergebnis wird nur mit Annahmen, Randbedingungen, Materialien, Unsicherheit, Einschränkungen und Gültigkeitsbereich akzeptiert; ein Fall, der zu heiß wird oder nicht konvergiert, liefert keine Zahl. Alles lief nur mit Fällen der eigenen Tests und im Vergleich mit geschlossenen Formeln; nichts wurde mit einem Löser oder einer Messung verglichen. `board` berechnet die Wärmequellen einer Platine, die sich über die im Fall notierten Pfade gegenseitig erwärmen, listet die ungeprüften Daten auf und schreibt einen Bericht in acht Sprachen; die Wärmeleitfähigkeit eines Laminats stammt aus der Materialdatenbank der Suite, und nur, wenn sein Datenblatt sie nennt. Es fehlen: die Übernahme von Verlusten aus der Simulationsdomäne, die Kopplung mit der mechanischen Geometrie und der Vergleich mit Messungen.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.8` |
 | Reifegrad | Gerüst |
-| Tests | 170 |
+| Tests | 182 |
 | Technologie-Stack | Rust, Python 3.10+ |
 | Auf echter Hardware | Noch nicht auf Hardware ausgeführt |
 
@@ -52,14 +52,14 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 102 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Fälle der Tests selbst und Werte geschlossener Formeln sowie ein simuliertes Thermoelement an der Leiterbahn (Versatz, Rauschen, Drift, Aussetzer, ein Sensor, der hängt oder sättigt) mit einer Stromrampe, die dort endet, wo das Modell ablehnt. |
+| Tests | 🟡 | Die 114 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Fälle der Tests selbst und Werte geschlossener Formeln sowie ein simuliertes Thermoelement an der Leiterbahn (Versatz, Rauschen, Drift, Aussetzer, ein Sensor, der hängt oder sättigt) mit einer Stromrampe, die dort endet, wo das Modell ablehnt. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: die Joulesche Erwärmung einer Leiterbahn, das Reihen- und Parallelnetzwerk, das Ergebnis, das ohne seine Bedingungen nicht existiert, und die Ablehnung von Fällen außerhalb des Bereichs oder ohne Konvergenz. Nicht geschrieben: Wärmequellen aus der Simulationsdomäne, die Geometrie des mechanischen Werkzeugs und der Vergleich mit Messungen. |
-| Anforderungen | 🟠 | Von den 27 Anforderungen sind 21 umgesetzt, 3 im Prototyp und 3 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
+| Anforderungen | 🟠 | Von den 34 Anforderungen sind 28 umgesetzt, 3 im Prototyp und 3 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
 
 ## 🎯 Überblick
 
-* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die die Erwärmung einer Leiterbahn (`trace`) und den Anstieg über ein thermisches Netzwerk (`network`) berechnen und prüfen, ob ein Ergebnis alle seine Bedingungen trägt (`check`). **Geplant:** Wärmequellen aus der Simulationsdomäne, die Kopplung mit der Geometrie und der Vergleich mit Messungen.
+* **Was es gibt:** eine Bibliothek und eine Befehlszeile ohne Fenster, die die Erwärmung einer Leiterbahn (`trace`) und den Anstieg über ein thermisches Netzwerk (`network`) berechnen und prüfen, ob ein Ergebnis alle seine Bedingungen trägt (`check`). `board` bestimmt die Temperatur der Wärmequellen einer Platine, die sich gegenseitig erwärmen, und schreibt einen Bericht in acht Sprachen (`--report --lang`). **Geplant:** Wärmequellen aus der Simulationsdomäne, die Kopplung mit der Geometrie und der Vergleich mit Messungen.
 
 ## 🧩 Rolle in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 102 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 114 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -115,6 +115,7 @@ EH3D-THERMAL-LAB/
 │   └── adr/                                     die angenommenen Entscheidungsprotokolle
 ├── AGENTS.md                                    Regeln für alle, die das Repository ändern
 ├── src/                                         die Bibliothek und die Befehlszeile
+├── examples/                                    ein Beispiel einer Platine
 ├── tests/                                       der Test, der das Anforderungsregister wahr hält
 ├── Cargo.toml Cargo.lock deny.toml              Rust-Paket und Richtlinie der Abhängigkeiten
 ├── rust-toolchain.toml                          die festgelegte Rust-Toolchain

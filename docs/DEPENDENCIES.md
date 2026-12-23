@@ -6,7 +6,7 @@ One row per relation with another repository. The kind is conceptual, compile-ti
 |---|---|---|---|---|---|---|---|---|---|---|
 | EH3D-THERMAL-LAB | EH3D-PHOENIX-PCB | compile | simulation and thermal domains of the project | drafted | not set | not set | to be written with the first code | the owner of the contract | all of it | to be defined |
 | EH3D-THERMAL-LAB | EH3D-PHOENIX-CAD | conceptual | geometry for stage 2 | not written | not set | not set | to be written with the first code | the owner of the contract | stage 2 | to be defined |
-| EH3D-THERMAL-LAB | EH3D-COMMON | compile | container, diagnostics | drafted | not set | not set | to be written with the first code | the owner of the contract | all of it | to be defined |
+| EH3D-THERMAL-LAB | EH3D-COMMON | compile | the crates `cli-kit`, `safepath`, `materials` and `i18n` | drafted | not set | not set | to be written with the first code | the owner of the contract | all of it | to be defined |
 | EH3D-THERMAL-LAB | EH3D-LAB-BRIDGE | conceptual | measurements for comparison | not written | not set | not set | to be written with the first code | the owner of the contract | validation | to be defined |
 | EH3D-THERMAL-LAB | EH3D-COMPONENT-INTELLIGENCE | conceptual | thermal limits of components | not written | not set | not set | to be written with the first code | the owner of the contract | nothing here is blocked by it | to be defined |
 

@@ -125,6 +125,15 @@ name = "eh3d-i18n"
 version = "0.0.1"
 
 [[package]]
+name = "eh3d-materials"
+version = "0.0.1"
+dependencies = [
+ "serde",
+ "serde_json",
+ "thiserror",
+]
+
+[[package]]
 name = "eh3d-safepath"
 version = "0.0.1"
 
@@ -133,6 +142,8 @@ name = "eh3d-thermal-lab"
 version = "0.0.8"
 dependencies = [
  "eh3d-cli-kit",
+ "eh3d-i18n",
+ "eh3d-materials",
  "eh3d-safepath",
  "serde",
  "serde_json",

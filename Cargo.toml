@@ -21,6 +21,9 @@ path = "src/main.rs"
 eh3d-cli-kit = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/cli-kit" }
 # eh3d-safepath: the codes of the bounded read (EH3D-COMMON)
 eh3d-safepath = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/safepath" }
+# eh3d-materials: the published thermal conductivity of the laminates of a board; eh3d-i18n: the eight languages of the report (EH3D-COMMON)
+eh3d-materials = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/materials" }
+eh3d-i18n = { version = ">=0.0.1", path = "../EH3D-COMMON/crates/i18n" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"

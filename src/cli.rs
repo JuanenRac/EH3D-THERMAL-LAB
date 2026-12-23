@@ -8,6 +8,8 @@
 //!
 //! Exit codes: 0 done, 1 a result lacks its conditions or the case gives no number, 2 the input or the arguments are unusable.
 
+use crate::board::{self, BoardCase};
+use crate::board_report;
 use crate::config::Config;
 use crate::error::ThlaError;
 use crate::network::{self, NetworkCase};
@@ -15,6 +17,7 @@ use crate::result::{require_object, ThermalResult};
 use crate::trace::{self, TraceCase};
 use eh3d_cli_kit::out::CheckedOut;
 use eh3d_cli_kit::text::one_line;
+use eh3d_i18n::Lang;
 use std::io::Write;
 use std::path::Path;
 
@@ -23,6 +26,9 @@ eh3d-thermal-lab [--config FILE] <command>
 
   trace <case.json>      temperature rise of a copper trace with a current (Joule effect, convection)
   network <case.json>    temperature rise across a series and parallel network of thermal resistances
+  board <case.json> [--report [--lang en|es|de|fr|it|ja|zh|pt]]
+                         heat sources of a board that warm each other; JSON, or a report in Markdown in the language asked
+                         (the language of the system when none is asked); exit 1 when a node is above the limit given for it
   check <result.json>    list what a result lacks: hypotheses, boundary conditions, materials, uncertainty, limitations, range of validity
 
 Each calculation prints the result as JSON with all its conditions.
@@ -116,6 +122,17 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<ThlaErro
             let _ = writeln!(out, "{}", result.to_json());
             Ok(0)
         }
+        ["board", path] => board_command(&text(path)?, &config, None, out),
+        ["board", path, "--report"] => {
+            board_command(&text(path)?, &config, Some(Lang::from_env()), out)
+        }
+        ["board", path, "--report", "--lang", code] => {
+            let lang = Lang::ALL
+                .into_iter()
+                .find(|l| l.code() == *code)
+                .ok_or(None)?;
+            board_command(&text(path)?, &config, Some(lang), out)
+        }
         ["check", path] => {
             let result = ThermalResult::from_json(&text(path)?).map_err(Some)?;
             let findings = result.check();
@@ -127,6 +144,25 @@ fn dispatch(args: &[String], out: &mut dyn Write) -> Result<i32, Option<ThlaErro
         }
         _ => Err(None),
     }
+}
+
+/// The `board` command: solve the board and print it, as JSON or as a report in a language.
+fn board_command(
+    source: &str,
+    config: &Config,
+    report_in: Option<Lang>,
+    out: &mut dyn Write,
+) -> Result<i32, Option<ThlaError>> {
+    let source = source.strip_prefix('\u{feff}').unwrap_or(source);
+    require_object(source).map_err(Some)?;
+    let case: BoardCase =
+        serde_json::from_str(source).map_err(|e| Some(ThlaError::BadJson(e.to_string())))?;
+    let report = board::solve(&case, config).map_err(Some)?;
+    let _ = match report_in {
+        Some(lang) => write!(out, "{}", board_report::markdown(&report, lang)),
+        None => writeln!(out, "{}", report.to_json()),
+    };
+    Ok(if report.over_limit() { 1 } else { 0 })
 }
 
 #[cfg(test)]

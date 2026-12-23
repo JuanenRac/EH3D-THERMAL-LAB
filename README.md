@@ -18,14 +18,14 @@ GPL-3.0-or-later - see LICENSE
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Markdown%20%2B%20Python-blue.svg" alt="Markdown and Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Tests-170-2EA043.svg" alt="Tests">
+  <img src="https://img.shields.io/badge/Tests-182-2EA043.svg" alt="Tests">
   <img src="https://img.shields.io/badge/Version-0.0.8-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-scaffolding-FFB020.svg" alt="Maturity">
 </p>
 
 ---
 
-**Honesty check - what actually runs today:** a Rust library and a command line that compute the temperature rise of a copper trace that carries a current (Joule effect, with the resistance growing with the temperature, cooled by convection) and across a network of thermal resistances in series and parallel. A result is only accepted with its hypotheses, boundary conditions, materials, uncertainty, limitations and range of validity; a case that gets too hot or does not converge gives no number. All of it has run only on cases made by its own tests and compared with closed-form values; nothing was compared with a solver or a measurement. What does not exist: the use of losses from the simulation domain, the coupling with the mechanical geometry and the comparison with measurements.
+**Honesty check - what actually runs today:** a Rust library and a command line that compute the temperature rise of a copper trace that carries a current (Joule effect, with the resistance growing with the temperature, cooled by convection) and across a network of thermal resistances in series and parallel. A result is only accepted with its hypotheses, boundary conditions, materials, uncertainty, limitations and range of validity; a case that gets too hot or does not converge gives no number. All of it has run only on cases made by its own tests and compared with closed-form values; nothing was compared with a solver or a measurement. `board` solves the heat sources of a board that warm each other through the paths written in the case, lists the data that nobody checked and writes a report in eight languages; the thermal conductivity of a laminate comes from the materials database of the suite, and only when its sheet publishes one. What does not exist: the use of losses from the simulation domain, the coupling with the mechanical geometry and the comparison with measurements.
 
 ---
 
@@ -37,7 +37,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.0.8` |
 | Maturity | Scaffolding |
-| Tests | 170 |
+| Tests | 182 |
 | Stack | Rust, Python 3.10+ |
 | On real hardware | Not run on hardware yet |
 
@@ -52,14 +52,14 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 102 tests of the Rust code and the 68 of the base pass on a computer. They use only cases made by the tests themselves and closed-form values, and a simulated thermocouple on the trace (offset, noise, drift, dropouts, a sensor that sticks or saturates) with a current ramp that ends where the model refuses. |
+| Tests | 🟡 | 114 tests of the Rust code and the 68 of the base pass on a computer. They use only cases made by the tests themselves and closed-form values, and a simulated thermocouple on the trace (offset, noise, drift, dropouts, a sensor that sticks or saturates) with a current ramp that ends where the model refuses. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the Joule heating of a trace, the series and parallel network, the result that refuses to exist without its conditions and the refusal of cases out of range or without convergence. Not written: heat sources from the simulation domain, the geometry of the mechanical tool and the comparison with measurements. |
-| Requirements | 🟠 | Of the 27 requirements, 21 are implemented, 3 are at prototype and 3 are planned; none is validated, and everything has only run on data made by the tests. |
+| Requirements | 🟠 | Of the 34 requirements, 28 are implemented, 3 are at prototype and 3 are planned; none is validated, and everything has only run on data made by the tests. |
 
 ## 🎯 Overview
 
-* **What exists:** a library and a command line, without a window, that compute the heating of a trace (`trace`), the rise across a thermal network (`network`) and check that a result carries all its conditions (`check`). **Planned:** heat sources from the simulation domain, the coupling with the geometry and the comparison with measurements.
+* **What exists:** a library and a command line, without a window, that compute the heating of a trace (`trace`), the rise across a thermal network (`network`) and check that a result carries all its conditions (`check`). `board` finds the temperature of the heat sources of a board that warm each other and writes a report in eight languages (`--report --lang`). **Planned:** heat sources from the simulation domain, the coupling with the geometry and the comparison with measurements.
 
 ## 🧩 Role in EH3D
 
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 102 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 114 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 
@@ -115,6 +115,7 @@ EH3D-THERMAL-LAB/
 │   └── adr/                                     the accepted decision records
 ├── AGENTS.md                                    rules for anyone who changes the repository
 ├── src/                                         the library and the command line
+├── examples/                                    an example of a board
 ├── tests/                                       the check that keeps the register of requirements true
 ├── Cargo.toml Cargo.lock deny.toml              Rust package and policy of the dependencies
 ├── rust-toolchain.toml                          the pinned Rust toolchain

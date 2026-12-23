@@ -156,6 +156,19 @@
           "name": "src/"
         },
         {
+          "name": "examples/",
+          "desc": {
+            "en": "an example of a board",
+            "es": "un ejemplo de placa",
+            "de": "ein Beispiel einer Platine",
+            "fr": "un exemple de carte",
+            "it": "un esempio di scheda",
+            "ja": "基板の例",
+            "zh": "电路板示例",
+            "pt": "um exemplo de placa"
+          }
+        },
+        {
           "name": "tests/",
           "desc": {
             "en": "the check that keeps the register of requirements true",

@@ -20,7 +20,7 @@
     "EH3D-COMMON"
   ],
   "build": "cargo build --release; cargo test",
-  "notes": "Scaffolding v0.0.8: early code. A Rust library and command line that compute the temperature rise of a copper trace with a current (Joule effect with temperature-dependent resistance, cooling by convection) and across a series and parallel network of thermal resistances, and refuse a result that lacks hypotheses, boundary conditions, materials, uncertainty, limitations or range of validity; a case out of range or without convergence gives no number. It has only run on cases made by its own tests and closed-form values; nothing was compared with a solver or a measurement, and the heat sources, the geometry coupling and the comparison with measurements are not written.",
+  "notes": "Scaffolding v0.0.8: early code. A Rust library and command line that compute the temperature rise of a copper trace with a current (Joule effect with temperature-dependent resistance, cooling by convection) and across a series and parallel network of thermal resistances, and refuse a result that lacks hypotheses, boundary conditions, materials, uncertainty, limitations or range of validity; a case out of range or without convergence gives no number. It also solves the heat sources of a board that warm each other through the thermal paths written in the case and reports them in eight languages. It has only run on cases made by its own tests and closed-form values; nothing was compared with a solver or a measurement, and the losses of the simulation domain, the geometry coupling and the comparison with measurements are not written.",
   "native_version": {
     "file": "VERSION",
     "pattern": "^(\\d+\\.\\d+\\.\\d+)"
