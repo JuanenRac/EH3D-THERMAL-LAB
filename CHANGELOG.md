@@ -4,6 +4,7 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **`--help` and `-h` print the usage and end with 0 (fix).** They printed it on the error output as a wrong use (exit code 2), although the convention of the suite says that `--help` ends with 0.
 - **The heat sources of a board and how they warm each other:** `board CASE.json` takes nodes with a power or a trace, paths to the air and between nodes, and gives the temperature of each node, what comes from its own power and from the others, the node that warms it most, the heat through every path, the balance of energy and the data nobody checked. `--report --lang` writes it in Markdown in the eight languages. A path through a laminate uses the thermal conductivity its manufacturer publishes in the materials database of EH3D-COMMON and is refused when the sheet publishes none; no power or resistance is taken from a table of the program. New setting `max_nodes`. Checked against cases solved by hand, never against a solver or a measurement.
 
 ## [0.0.8] - Shared command kit, one lint block and refreshed documents
