@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
+
 ## [0.0.9] - Fixes and improvements
 
 - The third-party notices list every dependency of this version again.
