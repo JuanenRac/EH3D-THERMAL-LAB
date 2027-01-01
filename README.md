@@ -52,7 +52,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Repository checks | 🟡 | The repository check, the check of the pictures and the 68 tests of the base run in CI and pass. |
-| Tests | 🟡 | 114 tests of the Rust code and the 68 of the base pass on a computer. They use only cases made by the tests themselves and closed-form values, and a simulated thermocouple on the trace (offset, noise, drift, dropouts, a sensor that sticks or saturates) with a current ramp that ends where the model refuses. |
+| Tests | 🟡 | 115 tests of the Rust code and the 68 of the base pass on a computer. They use only cases made by the tests themselves and closed-form values, and a simulated thermocouple on the trace (offset, noise, drift, dropouts, a sensor that sticks or saturates) with a current ramp that ends where the model refuses. |
 | Real hardware | 🟠 | Not run on any machine or board: nothing here has been tried on hardware. |
 | Planned function | 🟠 | Written: the Joule heating of a trace, the series and parallel network, the result that refuses to exist without its conditions and the refusal of cases out of range or without convergence. Not written: heat sources from the simulation domain, the geometry of the mechanical tool and the comparison with measurements. |
 | Requirements | 🟠 | Of the 34 requirements, 28 are implemented, 3 are at prototype and 3 are planned; none is validated, and everything has only run on data made by the tests. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Testing
 
-The code has 114 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
+The code has 115 tests (`cargo test`) and the base has 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); all pass on a computer. The CI runs the repository check, the check of the pictures, the tests of the base and, for the Rust code, the format check, clippy with warnings as errors and the tests on Linux and Windows.
 
 ## 🏗️ Build & Release
 

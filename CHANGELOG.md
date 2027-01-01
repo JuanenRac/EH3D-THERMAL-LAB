@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **A coarse `convergence_k` is refused (fix):** at most 0.1 K, so the iteration of a trace cannot end far under its temperature and hide that it passes the limit.
+
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.
 
 ## [0.0.9] - Fixes and improvements
