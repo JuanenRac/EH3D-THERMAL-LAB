@@ -129,6 +129,7 @@ pub fn temperature_rise(case: &TraceCase, config: &Config) -> Result<ThermalResu
             "the uncertainty is a placeholder set in the settings, not a measured value".into(),
             "no skin effect, so alternating currents of high frequency are not covered".into(),
             "the range of validity was chosen by the author".into(),
+            "the trace is taken as cut off from the board: on a real board the rise can be many times lower, and the percentage of uncertainty does not cover that difference".into(),
         ],
         validity: Some(Validity {
             quantity: "conductor_temperature_c".into(),

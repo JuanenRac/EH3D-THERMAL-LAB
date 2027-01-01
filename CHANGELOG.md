@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- `max_temperature_c` is refused above 250, and `check` reports a rise wider than the range of validity of the result.
+- The report no longer rounds a few milliwatts to nothing or a temperature just over its limit to the limit.
+- A negative ambient temperature of a network is named as what is outside the range.
+- The limit of elements also counts the ones inside the paths of a board.
+- The result of a trace says that the rise can be many times lower on a real board.
+- A change of documents only runs the tests, because they read those documents.
+
 - **A coarse `convergence_k` is refused (fix):** at most 0.1 K, so the iteration of a trace cannot end far under its temperature and hide that it passes the limit.
 
 - A zizmor check of the GitHub workflows runs on every pull request and push that changes them; it is advice, only findings of high severity or above fail the run.

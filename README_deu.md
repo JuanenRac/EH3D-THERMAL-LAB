@@ -52,7 +52,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Repository-Prüfungen | 🟡 | Die Repository-Prüfung, die Prüfung der Bilder und die 68 Tests der Basis laufen in der CI und bestehen. |
-| Tests | 🟡 | Die 115 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Fälle der Tests selbst und Werte geschlossener Formeln sowie ein simuliertes Thermoelement an der Leiterbahn (Versatz, Rauschen, Drift, Aussetzer, ein Sensor, der hängt oder sättigt) mit einer Stromrampe, die dort endet, wo das Modell ablehnt. |
+| Tests | 🟡 | Die 120 Tests des Rust-Codes und die 68 der Basis bestehen auf einem Rechner. Sie verwenden nur Fälle der Tests selbst und Werte geschlossener Formeln sowie ein simuliertes Thermoelement an der Leiterbahn (Versatz, Rauschen, Drift, Aussetzer, ein Sensor, der hängt oder sättigt) mit einer Stromrampe, die dort endet, wo das Modell ablehnt. |
 | Echte Hardware | 🟠 | Auf keiner Maschine und keiner Platine ausgeführt: nichts hier wurde auf Hardware ausprobiert. |
 | Geplante Funktion | 🟠 | Geschrieben: die Joulesche Erwärmung einer Leiterbahn, das Reihen- und Parallelnetzwerk, das Ergebnis, das ohne seine Bedingungen nicht existiert, und die Ablehnung von Fällen außerhalb des Bereichs oder ohne Konvergenz. Nicht geschrieben: Wärmequellen aus der Simulationsdomäne, die Geometrie des mechanischen Werkzeugs und der Vergleich mit Messungen. |
 | Anforderungen | 🟠 | Von den 34 Anforderungen sind 28 umgesetzt, 3 im Prototyp und 3 geplant; keine ist validiert, und alles lief bisher nur mit von den Tests erzeugten Daten. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Der Code hat 115 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
+Der Code hat 120 Tests (`cargo test`), die Basis hat 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); alle bestehen auf einem Rechner. Die CI führt die Repository-Prüfung, die Prüfung der Bilder, die Tests der Basis und für den Rust-Code die Formatprüfung, clippy mit Warnungen als Fehlern und die Tests unter Linux und Windows aus.
 
 ## 🏗️ Build und Veröffentlichung
 

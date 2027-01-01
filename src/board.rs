@@ -293,6 +293,20 @@ pub fn solve(case: &BoardCase, config: &Config) -> Result<BoardReport, ThlaError
             what: "paths between nodes",
         });
     }
+    // the limit of elements counts the ones inside every path, as in a network of its own
+    let elements: usize = case
+        .couplings
+        .iter()
+        .map(|c| &c.path)
+        .chain(case.sources.iter().filter_map(|s| s.to_air.as_ref()))
+        .filter_map(|p| p.element.as_ref())
+        .map(Element::count)
+        .sum();
+    if elements > config.max_elements {
+        return Err(ThlaError::TooLarge {
+            what: "elements of the network",
+        });
+    }
     if !case.ambient_c.is_finite() {
         return Err(bad("ambient_c must be a finite number"));
     }
@@ -517,4 +531,43 @@ pub fn solve(case: &BoardCase, config: &Config) -> Result<BoardReport, ThlaError
         materials,
         uncertainty_percent: config.uncertainty_percent,
     })
+}
+
+#[cfg(test)]
+mod element_limit_tests {
+    use super::*;
+
+    #[test]
+    fn the_limit_of_elements_counts_the_ones_inside_the_paths() {
+        let path = HeatPath {
+            element: Some(Element::Parallel {
+                branches: vec![Element::Resistance { k_per_w: 1.0 }; 20],
+            }),
+            laminate: None,
+            data_source: String::new(),
+            verified: false,
+        };
+        let case = BoardCase {
+            ambient_c: 25.0,
+            sources: vec![Source {
+                id: "U1".into(),
+                power_w: Some(0.1),
+                trace: None,
+                to_air: Some(path),
+                max_c: None,
+                data_source: String::new(),
+                verified: false,
+            }],
+            couplings: Vec::new(),
+        };
+        let small = Config {
+            max_elements: 10,
+            ..Config::default()
+        };
+        assert!(matches!(
+            solve(&case, &small),
+            Err(ThlaError::TooLarge { .. })
+        ));
+        assert!(solve(&case, &Config::default()).is_ok());
+    }
 }

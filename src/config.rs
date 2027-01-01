@@ -11,6 +11,9 @@ use crate::error::ThlaError;
 /// The coarsest step at which the iteration of the temperature may end, in kelvin.
 pub const MAX_CONVERGENCE_K: f64 = 0.1;
 
+/// The highest temperature up to which the copper figures of this program are used, in degrees Celsius.
+pub const MAX_MODEL_TEMPERATURE_C: f64 = 250.0;
+
 /// The settings.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -92,7 +95,13 @@ impl Config {
                 }
                 "resistivity_ohm_m" => config.resistivity_ohm_m = positive(value)?,
                 "temp_coeff_per_k" => config.temp_coeff_per_k = positive(value)?,
-                "max_temperature_c" => config.max_temperature_c = positive(value)?,
+                "max_temperature_c" => {
+                    let n = positive(value)?;
+                    if n > MAX_MODEL_TEMPERATURE_C {
+                        return Err(bad());
+                    }
+                    config.max_temperature_c = n;
+                }
                 "convergence_k" => {
                     // a coarse step would end the iteration at once, far under the temperature the case reaches
                     let n = positive(value)?;
@@ -137,6 +146,15 @@ mod tests {
             .unwrap();
         assert_eq!(c.max_temperature_c, 105.0);
         assert_eq!(c.uncertainty_percent, 30.0);
+    }
+
+    #[test]
+    fn a_temperature_above_the_range_of_the_copper_figures_is_refused() {
+        assert!(matches!(
+            Config::parse("max_temperature_c = 5000\n"),
+            Err(ThlaError::ConfigBadValue { line: 1, .. })
+        ));
+        assert!(Config::parse("max_temperature_c = 250\n").is_ok());
     }
 
     #[test]
