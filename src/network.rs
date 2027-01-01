@@ -70,7 +70,8 @@ fn finite_resistance(r: f64) -> Result<f64, ThlaError> {
 }
 
 impl Element {
-    fn count(&self) -> usize {
+    /// This element and the ones nested in it.
+    pub(crate) fn count(&self) -> usize {
         match self {
             Element::Parallel { branches } => {
                 1 + branches.iter().map(Element::count).sum::<usize>()
@@ -153,7 +154,15 @@ pub fn temperature_rise(case: &NetworkCase, config: &Config) -> Result<ThermalRe
             what: "the sizes of the case are too extreme to give a finite rise".into(),
         });
     }
-    if case.ambient_c < 0.0 || case.ambient_c + rise > config.max_temperature_c {
+    if case.ambient_c < 0.0 {
+        return Err(ThlaError::OutOfValidity {
+            what: format!(
+                "the ambient temperature {} C is outside 0 to {} C",
+                case.ambient_c, config.max_temperature_c
+            ),
+        });
+    }
+    if case.ambient_c + rise > config.max_temperature_c {
         return Err(ThlaError::OutOfValidity {
             what: format!(
                 "the source would be at {} C, outside 0 to {} C where the material values are used",
@@ -197,6 +206,19 @@ pub fn temperature_rise(case: &NetworkCase, config: &Config) -> Result<ThermalRe
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_negative_ambient_is_named_as_what_is_outside() {
+        let case = NetworkCase {
+            power_w: 1.0,
+            ambient_c: -10.0,
+            elements: vec![Element::Resistance { k_per_w: 10.5 }],
+        };
+        let error = temperature_rise(&case, &Config::default())
+            .unwrap_err()
+            .to_string();
+        assert!(error.contains("the ambient temperature -10 C"), "{error}");
+    }
 
     fn slab(k: f64) -> Element {
         Element::Conduction {

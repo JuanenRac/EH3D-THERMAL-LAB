@@ -69,8 +69,22 @@ fn cell(text: &str) -> String {
     one_line(text).replace('|', "/")
 }
 
+/// Two decimals; a small figure (a few milliwatts) keeps the ones it needs, so that it does not read as nothing.
 fn number(value: f64) -> String {
+    if value != 0.0 && value.abs() < 0.1 {
+        let text = format!("{value:.6}");
+        return text.trim_end_matches('0').to_string();
+    }
     format!("{value:.2}")
+}
+
+/// A temperature and its limit, with more decimals when two would show them equal although one is above the other.
+fn against(value: f64, limit: f64) -> (String, String) {
+    let (a, b) = (number(value), number(limit));
+    if a == b && value != limit {
+        return (format!("{value:.4}"), format!("{limit:.4}"));
+    }
+    (a, b)
 }
 
 /// The report as Markdown in a language.
@@ -95,7 +109,10 @@ pub fn markdown(report: &BoardReport, lang: Lang) -> String {
             || "-".to_string(),
             |id| format!("{} ({} K)", cell(id), number(n.largest_other_k)),
         );
-        let mut limit = n.max_c.map_or_else(|| "-".to_string(), number);
+        let (temperature, mut limit) = n.max_c.map_or_else(
+            || (number(n.temperature_c), "-".to_string()),
+            |max| against(n.temperature_c, max),
+        );
         if n.over_limit {
             limit = format!("{limit} **{}**", t(T_ABOVE));
         }
@@ -103,7 +120,7 @@ pub fn markdown(report: &BoardReport, lang: Lang) -> String {
             "| {} | {} | {} | {} | {} | {largest} | {} | {limit} |\n",
             cell(&n.id),
             number(n.power_w),
-            number(n.temperature_c),
+            temperature,
             number(n.own_rise_k),
             number(n.from_others_k),
             number(n.to_air_w),
@@ -171,6 +188,21 @@ pub fn markdown(report: &BoardReport, lang: Lang) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn small_powers_and_a_temperature_just_over_its_limit_are_not_rounded_away() {
+        assert_eq!(number(0.004), "0.004");
+        assert_eq!(number(0.0), "0.00");
+        assert_eq!(number(85.0), "85.00");
+        assert_eq!(
+            against(85.004, 85.0),
+            ("85.0040".to_string(), "85.0000".to_string())
+        );
+        assert_eq!(
+            against(80.0, 85.0),
+            ("80.00".to_string(), "85.00".to_string())
+        );
+    }
 
     #[test]
     fn every_sentence_of_the_report_has_its_eight_texts() {

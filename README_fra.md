@@ -52,7 +52,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
 | Contrôles du dépôt | 🟡 | Le contrôle du dépôt, celui des images et les 68 tests de la base tournent dans la CI et réussissent. |
-| Tests | 🟡 | Les 115 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des cas faits par les tests eux-mêmes et des valeurs de formule fermée, et un thermocouple simulé sur la piste (décalage, bruit, dérive, pertes de mesure, capteur qui se fige ou sature) avec une rampe de courant qui s'arrête là où le modèle refuse. |
+| Tests | 🟡 | Les 120 tests du code Rust et les 68 de la base réussissent sur un ordinateur. Ils n'utilisent que des cas faits par les tests eux-mêmes et des valeurs de formule fermée, et un thermocouple simulé sur la piste (décalage, bruit, dérive, pertes de mesure, capteur qui se fige ou sature) avec une rampe de courant qui s'arrête là où le modèle refuse. |
 | Matériel réel | 🟠 | Non exécuté sur une machine ni une carte : rien ici n'a été essayé sur du matériel. |
 | Fonction prévue | 🟠 | Écrit : l'échauffement Joule d'une piste, le réseau en série et en parallèle, le résultat qui refuse d'exister sans ses conditions et le refus des cas hors domaine ou sans convergence. Non écrit : les sources de chaleur du domaine de simulation, la géométrie de l'outil mécanique et la comparaison avec des mesures. |
 | Exigences | 🟠 | Sur les 34 exigences, 28 sont mises en œuvre, 3 sont au stade de prototype et 3 sont prévues ; aucune n'est validée, et tout n'a tourné que sur des données faites par les tests. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Tests
 
-Le code a 115 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
+Le code a 120 tests (`cargo test`) et la base en a 68 (`python -I -m unittest discover -s tools -p "test_*.py"`) ; tous réussissent sur un ordinateur. La CI exécute le contrôle du dépôt, celui des images, les tests de la base et, pour le code Rust, la vérification du format, clippy avec les avertissements traités comme des erreurs et les tests sous Linux et Windows.
 
 ## 🏗️ Compilation et publication
 

@@ -129,6 +129,12 @@ impl ThermalResult {
                     || v.min > v.max
                 {
                     add("validity", "the range of validity is not usable");
+                } else if self.unit == "K"
+                    && v.quantity.ends_with("_temperature_c")
+                    && self.value > v.max - v.min
+                {
+                    // from a start inside the range, a rise wider than the range ends outside it
+                    add("value", "the rise goes beyond the range of validity");
                 }
             }
         }
@@ -309,6 +315,23 @@ mod tests {
                 "validity"
             ]
         );
+    }
+
+    #[test]
+    fn a_rise_wider_than_the_range_of_validity_is_a_finding() {
+        let mut r = complete();
+        r.unit = "K".into();
+        r.value = 500.0;
+        r.validity = Some(Validity {
+            quantity: "conductor_temperature_c".into(),
+            min: 0.0,
+            max: 125.0,
+        });
+        let found = r.check();
+        assert_eq!(found.len(), 1, "{found:?}");
+        assert_eq!(found[0].subject, "value");
+        r.value = 125.0;
+        assert!(r.check().is_empty());
     }
 
     #[test]
