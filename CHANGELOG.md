@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.0] - Limits that cannot be hidden by rounding or settings
+
+**Limits:** temperatures and convergence settings that would hide a result over the limit are refused, and the report no longer rounds to the limit.
+
+**Report:** what a trace result does not cover is said.
+
 ### Fixed
 
 - `max_temperature_c` is refused above 250, and `check` reports a rise wider than the range of validity of the result.
