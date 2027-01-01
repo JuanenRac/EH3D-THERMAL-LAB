@@ -52,7 +52,7 @@ Cada línea es una parte de este repositorio y la luz dice hasta dónde llega ho
 | Área | Estado | Qué significa aquí |
 |---|---|---|
 | Comprobaciones del repositorio | 🟡 | La comprobación del repositorio, la de las imágenes y las 68 pruebas de la base se ejecutan en el CI y pasan. |
-| Pruebas | 🟡 | Las 114 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo casos hechos por las propias pruebas y valores de fórmula cerrada, y un termopar simulado en la pista (desvío, ruido, deriva, pérdidas de lectura, un sensor que se atasca o satura) con una rampa de corriente que termina donde el modelo rechaza. |
+| Pruebas | 🟡 | Las 115 pruebas del código Rust y las 68 de la base pasan en un ordenador. Usan solo casos hechos por las propias pruebas y valores de fórmula cerrada, y un termopar simulado en la pista (desvío, ruido, deriva, pérdidas de lectura, un sensor que se atasca o satura) con una rampa de corriente que termina donde el modelo rechaza. |
 | Hardware real | 🟠 | No se ha ejecutado en ninguna máquina ni placa: nada de aquí se ha probado en hardware. |
 | Función planificada | 🟠 | Escrito: el calentamiento Joule de una pista, la red en serie y en paralelo, el resultado que se niega a existir sin sus condiciones y el rechazo de casos fuera de rango o sin convergencia. Sin escribir: fuentes de calor del dominio de simulación, la geometría de la herramienta mecánica y la comparación con medidas. |
 | Requisitos | 🟠 | De los 34 requisitos, 28 están implementados, 3 en prototipo y 3 planificados; ninguno está validado y todo solo se ha ejecutado con datos hechos por las pruebas. |
@@ -89,7 +89,7 @@ python -I -m unittest discover -s tools -p "test_*.py"
 
 ## 🧪 Pruebas
 
-El código tiene 114 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
+El código tiene 115 pruebas (`cargo test`) y la base tiene 68 (`python -I -m unittest discover -s tools -p "test_*.py"`); todas pasan en un ordenador. El CI ejecuta la comprobación del repositorio, la de las imágenes, las pruebas de la base y, para el código Rust, la comprobación de formato, clippy con las advertencias como errores y las pruebas en Linux y Windows.
 
 ## 🏗️ Compilación y publicación
 

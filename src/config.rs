@@ -8,6 +8,9 @@
 
 use crate::error::ThlaError;
 
+/// The coarsest step at which the iteration of the temperature may end, in kelvin.
+pub const MAX_CONVERGENCE_K: f64 = 0.1;
+
 /// The settings.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Config {
@@ -90,7 +93,14 @@ impl Config {
                 "resistivity_ohm_m" => config.resistivity_ohm_m = positive(value)?,
                 "temp_coeff_per_k" => config.temp_coeff_per_k = positive(value)?,
                 "max_temperature_c" => config.max_temperature_c = positive(value)?,
-                "convergence_k" => config.convergence_k = positive(value)?,
+                "convergence_k" => {
+                    // a coarse step would end the iteration at once, far under the temperature the case reaches
+                    let n = positive(value)?;
+                    if n > MAX_CONVERGENCE_K {
+                        return Err(bad());
+                    }
+                    config.convergence_k = n;
+                }
                 "uncertainty_percent" => config.uncertainty_percent = positive(value)?,
                 "max_iterations" | "max_elements" | "max_nodes" => {
                     let n: usize = value.parse().map_err(|_| bad())?;
@@ -127,6 +137,20 @@ mod tests {
             .unwrap();
         assert_eq!(c.max_temperature_c, 105.0);
         assert_eq!(c.uncertainty_percent, 30.0);
+    }
+
+    #[test]
+    fn a_coarse_convergence_step_is_refused() {
+        for bad in ["convergence_k = 100\n", "convergence_k = 0.2\n"] {
+            assert!(
+                matches!(
+                    Config::parse(bad),
+                    Err(ThlaError::ConfigBadValue { line: 1, .. })
+                ),
+                "{bad:?}"
+            );
+        }
+        assert!(Config::parse("convergence_k = 0.1\n").is_ok());
     }
 
     #[test]
